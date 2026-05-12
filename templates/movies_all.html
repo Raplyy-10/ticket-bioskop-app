@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="all-movies-container" style="padding: 120px 5% 50px;">
+    <div style="text-align: center; margin-bottom: 4rem;">
+        <h1 style="color: var(--primary-accent); margin: 0; font-size: 3rem; font-weight: 800;">{{ title if title else "Seluruh Koleksi Film" }}</h1>
+        <p style="color: var(--text-muted); margin-top: 0.5rem;">
+            {% if title == "Now Showing" %}
+            Film-film seru yang sedang tayang hari ini.
+            {% elif title == "Coming Soon" %}
+            Nantikan kehadiran film-film blockbuster segera.
+            {% else %}
+            Temukan setiap cerita yang kami tayangkan untuk Anda.
+            {% endif %}
+        </p>
+    </div>
+
+    {% if title == "Seluruh Koleksi Film" or not title %}
+    <div class="filter-container" style="padding-bottom: 3rem; display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;">
+        <button class="filter-btn active" data-genre="all">Semua Film</button>
+        {% for genre in genres %}
+        <button class="filter-btn" data-genre="{{ genre.name }}">{{ genre.name }}</button>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="movie-grid" id="movie-grid">
+        {% for movie in movies %}
+        <div class="movie-card" data-genres="{{ movie.genre }}">
+            <a href="{{ url_for('main.movie_detail', movie_id=movie.id) }}">
+                <div style="position: relative;">
+                    <img src="{{ movie.image }}" alt="{{ movie.title }}" class="movie-img">
+                    {% if movie.status == 'Coming Soon' %}
+                    <div style="position: absolute; top: 15px; left: 15px; background: #ffcc00; color: #000; padding: 0.4rem 1rem; border-radius: 50px; font-weight: 800; font-size: 0.7rem; box-shadow: 0 5px 15px rgba(0,0,0,0.3); animation: pulse 2s infinite;">COMING SOON</div>
+                    {% endif %}
+                </div>
+            </a>
+            <div class="movie-info">
+                <div class="movie-meta">
+                    <span>{{ movie.genre }}</span>
+                    <span class="rating">★ {{ movie.rating }}</span>
+                </div>
+                <h3>{{ movie.title }}</h3>
+                {% if movie.status == 'Coming Soon' %}
+                <p style="color: #ffcc00; font-size: 0.85rem; margin-bottom: 1.5rem; font-weight: 700;">Segera di Bioskop</p>
+                {% else %}
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">{{ movie.duration }}</p>
+                {% endif %}
+                <a href="{{ url_for('main.movie_detail', movie_id=movie.id) }}" class="btn-book">{% if movie.status == 'Coming Soon' %}Detail Film{% else %}Lihat Detail{% endif %}</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

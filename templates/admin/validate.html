@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-container" style="padding: 120px 5% 50px;">
+    <div class="admin-form-card" style="max-width: 800px; margin: 0 auto; padding: 3rem; border-radius: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+            <h1 style="color: var(--primary-accent); margin: 0;">Validasi Tiket</h1>
+            <a href="{{ url_for('admin.dashboard') }}" style="color: var(--text-muted); text-decoration: none;">&larr; Kembali</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="background: rgba(74, 158, 255, 0.1); border: 1px solid var(--primary-accent); padding: 1.2rem; border-radius: 15px; color: #fff; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; animation: fadeInUp 0.4s ease;">
+                  <div style="width: 30px; height: 30px; background: var(--primary-accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </div>
+                  <span style="font-weight: 600; font-size: 0.95rem;">{{ message }}</span>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" style="display: flex; justify-content: center; margin-bottom: 2.5rem;">
+            <div style="max-width: 450px; width: 100%;">
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.85rem;">ID Pemesanan (Kode Tiket)</label>
+                <div style="display: flex; gap: 0.8rem;">
+                    <input type="text" name="ticket_id" placeholder="Cari Kode Tiket..." required style="flex: 1; padding: 0.7rem 1rem; border-radius: 50px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-size: 0.9rem;">
+                    <button type="submit" class="btn-primary" style="border: none; white-space: nowrap; padding: 0.7rem 1.5rem; font-size: 0.85rem; border-radius: 50px;">Cari</button>
+                </div>
+            </div>
+        </form>
+
+        {% if booking %}
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); padding: 2.5rem; border-radius: 20px; animation: fadeInUp 0.5s ease;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1.5rem;">
+                <div>
+                    <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin: 0;">Status Tiket Saat Ini</p>
+                    {% if booking.status == 'Used' %}
+                    <span style="color: #ff4d4d; font-weight: 800; font-size: 1.2rem;">● TELAH DIGUNAKAN</span>
+                    {% elif booking.status == 'Rejected' %}
+                    <span style="color: #ffcc00; font-weight: 800; font-size: 1.2rem;">● DITOLAK</span>
+                    {% else %}
+                    <span style="color: #00ff88; font-weight: 800; font-size: 1.2rem;">● AKTIF (SIAP VALIDASI)</span>
+                    {% endif %}
+                </div>
+                <div style="text-align: right;">
+                    <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin: 0;">Order ID</p>
+                    <p style="color: #fff; font-weight: 700; font-size: 1.1rem;">#{{ booking.id }}024</p>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+                <div>
+                    <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Member</p>
+                    <p style="color: #fff; font-weight: 600;">{{ booking.user }}</p>
+                </div>
+                <div>
+                    <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Film</p>
+                    <p style="color: #fff; font-weight: 600;">{{ booking.movie }}</p>
+                </div>
+                <div>
+                    <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Jadwal</p>
+                    <p style="color: #fff; font-weight: 600;">{{ booking.time }}</p>
+                </div>
+                <div>
+                    <p style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase;">Kursi</p>
+                    <p style="color: var(--primary-accent); font-weight: 800; font-size: 1.2rem;">{{ booking.seats }}</p>
+                </div>
+            </div>
+
+            {% if booking.status != 'Used' and booking.status != 'Rejected' %}
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <form method="POST">
+                    <input type="hidden" name="ticket_id" value="{{ booking.id }}">
+                    <input type="hidden" name="action" value="validate">
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 1.2rem; background: linear-gradient(135deg, #00ff88 0%, #00bd65 100%); border: none; font-weight: 800;" onclick="return confirm('Validasi tiket ini?');">VALIDASI MASUK</button>
+                </form>
+                <form method="POST">
+                    <input type="hidden" name="ticket_id" value="{{ booking.id }}">
+                    <input type="hidden" name="action" value="reject">
+                    <button type="submit" class="btn-primary" style="width: 100%; padding: 1.2rem; background: transparent; border: 1px solid #ff4d4d; color: #ff4d4d; font-weight: 800;" onclick="return confirm('TOLAK tiket ini?');">TOLAK TIKET</button>
+                </form>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 2rem; background: rgba(255,255,255,0.02); border-radius: 15px; border: 1px dashed rgba(255,255,255,0.1);">
+                <p style="color: var(--text-muted); margin: 0;">Tiket ini sudah tidak dapat diubah statusnya.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 5rem; width: 100%; max-width: 1200px; margin-left: auto; margin-right: auto;">
+        <h2 style="color: var(--primary-accent); margin-bottom: 2rem;">Pesanan Tiket Terbaru</h2>
+        {% if bookings %}
+        <div style="background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 20px; overflow-x: auto; backdrop-filter: blur(20px);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--glass-border);">
+                        <th style="padding: 1.2rem; color: #fff; font-size: 0.9rem;">ID Tiket</th>
+                        <th style="padding: 1.2rem; color: #fff; font-size: 0.9rem;">Film</th>
+                        <th style="padding: 1.2rem; color: #fff; font-size: 0.9rem;">User</th>
+                        <th style="padding: 1.2rem; color: #fff; font-size: 0.9rem;">Kursi</th>
+                        <th style="padding: 1.2rem; color: #fff; font-size: 0.9rem;">Status</th>
+                        <th style="padding: 1.2rem; color: #fff; font-size: 0.9rem; text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
+                        <td style="padding: 1.2rem; color: var(--text-muted); font-size: 0.85rem;">#{{ b.id }}024</td>
+                        <td style="padding: 1.2rem; color: #fff; font-weight: 600;">{{ b.movie }}</td>
+                        <td style="padding: 1.2rem; color: var(--text-muted);">{{ b.user }}</td>
+                        <td style="padding: 1.2rem; color: var(--primary-accent); font-weight: 700;">{{ b.seats }}</td>
+                        <td style="padding: 1.2rem;">
+                            {% if b.status == 'Used' %}
+                            <span style="color: #ff4d4d; font-size: 0.75rem; font-weight: 700;">DIGUNAKAN</span>
+                            {% elif b.status == 'Rejected' %}
+                            <span style="color: #ffcc00; font-size: 0.75rem; font-weight: 700;">DITOLAK</span>
+                            {% else %}
+                            <span style="color: #4a9eff; font-size: 0.75rem; font-weight: 700;">AKTIF</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.2rem; text-align: center;">
+                            <a href="{{ url_for('admin.validate_ticket', ticket_id=b.id) }}" style="color: var(--primary-accent); text-decoration: none; font-size: 0.85rem; border: 1px solid var(--primary-accent); padding: 0.3rem 1rem; border-radius: 50px; transition: 0.3s;" onmouseover="this.style.background='var(--primary-accent)'; this.style.color='#000'" onmouseout="this.style.background='transparent'; this.style.color='var(--primary-accent)'">Pilih</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center; padding: 3rem; background: rgba(255,255,255,0.02); border-radius: 20px;">Belum ada pesanan tiket saat ini.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

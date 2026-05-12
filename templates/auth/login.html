@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-container" style="padding-top: 150px; text-align: center; min-height: 80vh;">
+    <div style="background: var(--bg-card); border: 1px solid var(--glass-border); display: inline-block; padding: 3rem; border-radius: 30px; width: 100%; max-width: 450px;">
+        <h2 style="color: var(--primary-accent); margin-bottom: 2rem;">Selamat Datang Kembali</h2>
+        
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <p style="color: #ff4d4d; margin-bottom: 1rem;">{{ message }}</p>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="email" name="email" placeholder="Alamat Email" required style="padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+            <div style="position: relative; width: 100%;">
+                <input type="password" id="password" name="password" placeholder="Kata Sandi" required style="width: 100%; padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+                <button type="button" onclick="togglePassword('password', this)" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center;">
+                    <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+            <button type="submit" class="btn-primary" style="border: none; margin-top: 1rem;">Masuk</button>
+        </form>
+        <p style="margin-top: 2rem; color: var(--text-muted); font-size: 0.9rem;">
+            Belum punya akun? <a href="{{ url_for('auth.register') }}" style="color: var(--primary-accent); text-decoration: none;">Daftar Sekarang</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

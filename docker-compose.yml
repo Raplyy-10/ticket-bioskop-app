@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  localstack:
+    container_name: ticketra-aws
+    image: localstack/localstack:3.8.0
+    ports:
+      - "127.0.0.1:4566:4566"
+      - "127.0.0.1:4510-4559:4510-4559"
+    environment:
+      - SERVICES=s3,dynamodb,sqs
+      - DEBUG=1
+      - PERSISTENCE=1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "./volume/localstack_data:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+
+  web:
+    build: .
+    container_name: ticketra-web
+    ports:
+      - "5000:5000"
+    environment:
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - SECRET_KEY=ticketra_docker_secret
+      - FLASK_DEBUG=1
+    depends_on:
+      - localstack
+    volumes:
+      - .:/app
+      - ./static/img/backup:/app/static/img/backup
+    command: >
+      sh -c "sleep 5 && python init_aws.py && gunicorn --bind 0.0.0.0:5000 --reload run:app"

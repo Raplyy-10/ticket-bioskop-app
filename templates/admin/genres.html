@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-container" style="padding: 120px 5% 50px;">
+    <div class="admin-form-card" style="max-width: 800px; margin: 0 auto; padding: 3rem; border-radius: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+            <h1 style="color: var(--primary-accent); margin: 0;">Kelola Genre</h1>
+            <a href="{{ url_for('admin.dashboard') }}" style="color: var(--text-muted); text-decoration: none;">&larr; Kembali</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="background: rgba(74, 158, 255, 0.1); border: 1px solid var(--primary-accent); padding: 1rem; border-radius: 10px; color: var(--text-white); margin-bottom: 2rem;">
+                  {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" style="display: flex; gap: 1rem; margin-bottom: 3rem;">
+            <input type="text" name="name" placeholder="Nama Genre Baru (misal: Dokumenter)" required style="flex: 1; padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+            <button type="submit" class="btn-primary" style="border: none; white-space: nowrap;">Tambah Genre</button>
+        </form>
+
+        <h3 style="color: var(--text-white); margin-bottom: 1.5rem;">Daftar Genre</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+            {% for genre in genres %}
+            <div style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 0.5rem 1rem; border-radius: 50px;">
+                <span style="color: var(--text-muted);">{{ genre.name }}</span>
+                <a href="{{ url_for('admin.delete_genre', genre_id=genre.id) }}" onclick="return confirm('Hapus genre ini?');" style="color: #ff4d4d; text-decoration: none; font-weight: bold; margin-left: 0.5rem;">&times;</a>
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted);">Belum ada genre yang ditambahkan.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

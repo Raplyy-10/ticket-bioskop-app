@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="success-container" style="padding-top: 150px; text-align: center; min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+    <div style="background: rgba(30, 58, 95, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); padding: 4rem 3rem; border-radius: 40px; backdrop-filter: blur(25px); box-shadow: 0 25px 50px rgba(0,0,0,0.4); max-width: 500px; width: 90%;">
+        <div style="width: 110px; height: 110px; background: linear-gradient(135deg, #4a9eff 0%, #00d2ff 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2.5rem; box-shadow: 0 15px 35px rgba(74, 158, 255, 0.4); animation: pulse 2s infinite;">
+            <svg viewBox="0 0 24 24" width="55" height="55" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </div>
+        <h1 style="color: #fff; margin-bottom: 1rem; font-size: 2.5rem; font-weight: 800; letter-spacing: -1px;">Pemesanan Berhasil!</h1>
+        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 3rem; line-height: 1.6;">
+            Petualangan sinematik Anda telah siap.<br>Temukan E-Ticket Anda di menu riwayat.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-direction: column; align-items: center;">
+            {% if booking_id %}
+            <a href="{{ url_for('booking.my_tickets', highlight=booking_id) }}" class="btn-primary" style="width: 100%; max-width: 280px; padding: 1.2rem; font-size: 1rem;">Lihat Tiket Sekarang</a>
+            {% else %}
+            <a href="{{ url_for('booking.my_tickets') }}" class="btn-primary" style="width: 100%; max-width: 280px; padding: 1.2rem; font-size: 1rem;">Riwayat Tiket</a>
+            {% endif %}
+            <a href="{{ url_for('main.index') }}" style="color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.9rem; margin-top: 1rem; transition: 0.3s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">Kembali ke Beranda</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes pulse {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 158, 255, 0.7); }
+        70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(74, 158, 255, 0); }
+        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(74, 158, 255, 0); }
+    }
+    .success-container {
+        background: radial-gradient(circle at center, rgba(74, 158, 255, 0.12) 0%, transparent 70%);
+    }
+</style>
+{% endblock %}

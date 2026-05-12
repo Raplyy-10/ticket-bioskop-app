@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-container" style="padding: 120px 5% 50px;">
+    <div class="admin-form-card" style="max-width: 1000px; margin: 0 auto; padding: 3rem; border-radius: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+            <div>
+                <h1 style="color: var(--primary-accent); margin: 0;">Atur Layout: {{ studio.name }}</h1>
+                <p style="color: var(--text-muted); margin-top: 0.5rem;">Klik pada kotak untuk menambah atau menghapus kursi dari studio ini.</p>
+            </div>
+            <a href="{{ url_for('admin.manage_studios') }}" style="color: var(--text-muted); text-decoration: none;">&larr; Batal</a>
+        </div>
+
+        <form method="POST">
+            <div style="background: rgba(0,0,0,0.2); padding: 3rem; border-radius: 20px; border: 1px solid var(--glass-border); margin-bottom: 2rem; overflow-x: auto;">
+                <!-- Layar -->
+                <div style="width: 80%; height: 8px; background: var(--primary-accent); margin: 0 auto 4rem; border-radius: 20px; box-shadow: 0 5px 20px rgba(74, 158, 255, 0.4); position: relative;">
+                    <span style="position: absolute; top: 15px; left: 50%; transform: translateX(-50%); color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px;">Layar Utama</span>
+                </div>
+
+                <!-- Grid Kursi -->
+                <div style="display: flex; flex-direction: column; gap: 0.8rem; align-items: center;">
+                    {% for row in rows %}
+                    <div style="display: flex; gap: 0.8rem; align-items: center;">
+                        <span style="width: 20px; color: var(--text-muted); font-weight: 600; font-size: 0.8rem;">{{ row }}</span>
+                        {% for col in cols %}
+                        {% set seat_id = row ~ col %}
+                        <label class="layout-seat-label" style="cursor: pointer;">
+                            <input type="checkbox" name="seats" value="{{ seat_id }}" {% if seat_id in current_seats %}checked{% endif %} style="display: none;">
+                            <div class="layout-seat-box" id="seat-{{ seat_id }}" style="width: 35px; height: 35px; border-radius: 8px; border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--text-muted); transition: 0.3s; background: rgba(255,255,255,0.02);">
+                                {{ col }}
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Legend -->
+                <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--glass-border);">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <div style="width: 15px; height: 15px; background: var(--primary-accent); border-radius: 4px;"></div>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Kursi Aktif</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <div style="width: 15px; height: 15px; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 4px;"></div>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Tidak Ada Kursi</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1.5rem;">
+                <p id="counter" style="margin-right: auto; align-self: center; color: var(--primary-accent); font-weight: 600;">Terpilih: 0 Kursi</p>
+                <button type="submit" class="btn-primary" style="border: none; padding: 1rem 3rem;">Simpan Tata Letak</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .layout-seat-label input:checked + .layout-seat-box {
+        background: var(--primary-accent) !important;
+        color: #fff !important;
+        border-color: transparent !important;
+        box-shadow: 0 0 15px rgba(74, 158, 255, 0.4);
+        transform: scale(1.05);
+    }
+    
+    .layout-seat-box:hover {
+        border-color: var(--primary-accent);
+        background: rgba(74, 158, 255, 0.1);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const checkboxes = document.querySelectorAll('input[name="seats"]');
+        const counter = document.getElementById('counter');
+        
+        const updateCounter = () => {
+            const count = document.querySelectorAll('input[name="seats"]:checked').length;
+            counter.textContent = `Terpilih: ${count} Kursi`;
+        };
+        
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', updateCounter);
+        });
+        
+        updateCounter();
+    });
+</script>
+{% endblock %}

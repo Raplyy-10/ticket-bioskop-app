@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-container" style="padding: 120px 5% 50px;">
+    <div class="admin-form-card" style="max-width: 800px; margin: 0 auto; padding: 3rem; border-radius: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+            <h1 style="color: var(--primary-accent); margin: 0;">Kelola Studio & Kursi</h1>
+            <a href="{{ url_for('admin.dashboard') }}" style="color: var(--text-muted); text-decoration: none;">&larr; Kembali</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="background: rgba(74, 158, 255, 0.1); border: 1px solid var(--primary-accent); padding: 1rem; border-radius: 10px; color: var(--text-white); margin-bottom: 2rem;">
+                  {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" style="display: flex; gap: 1rem; margin-bottom: 3rem; align-items: stretch;">
+            <input type="text" name="name" placeholder="Nama Studio (misal: Studio 3)" required style="flex: 2; padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+            <input type="number" name="capacity" placeholder="Kapasitas" required style="flex: 1; padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+            <button type="submit" class="btn-primary" style="border: none; white-space: nowrap;">Tambah Studio</button>
+        </form>
+
+        <h3 style="color: var(--text-white); margin-bottom: 1.5rem;">Daftar Studio</h3>
+        <div style="display: grid; gap: 1rem;">
+            {% for studio in studios %}
+            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 1.5rem; border-radius: 15px;">
+                <div>
+                    <h4 style="color: var(--text-white); margin-bottom: 0.5rem;">{{ studio.name }}</h4>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Kapasitas: {{ studio.capacity }} Kursi</p>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="{{ url_for('admin.manage_studio_layout', studio_id=studio.id) }}" style="color: #4da6ff; text-decoration: none; border: 1px solid #4da6ff; padding: 0.5rem 1rem; border-radius: 5px; font-size: 0.9rem; transition: 0.3s;" onmouseover="this.style.background='rgba(77, 166, 255, 0.1)'" onmouseout="this.style.background='transparent'">Atur Layout</a>
+                    <a href="{{ url_for('admin.delete_studio', studio_id=studio.id) }}" onclick="return confirm('Hapus studio ini?');" style="color: #ff4d4d; text-decoration: none; border: 1px solid #ff4d4d; padding: 0.5rem 1rem; border-radius: 5px; font-size: 0.9rem; transition: 0.3s;" onmouseover="this.style.background='rgba(255, 77, 77, 0.1)'" onmouseout="this.style.background='transparent'">Hapus</a>
+                </div>
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted);">Belum ada studio yang ditambahkan.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

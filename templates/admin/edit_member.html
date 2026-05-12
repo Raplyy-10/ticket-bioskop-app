@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-container" style="padding: 120px 5% 50px;">
+    <div class="admin-form-card" style="max-width: 600px; margin: 0 auto; padding: 3.5rem; border-radius: 30px; background: var(--bg-card); border: 1px solid var(--glass-border);">
+        <h1 style="color: var(--primary-accent); margin-bottom: 2.5rem; font-weight: 700; letter-spacing: -1px;">Edit Profil Member</h1>
+        
+        <form method="POST" style="display: grid; gap: 1.5rem;">
+            <div>
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Nama Pengguna (Username)</label>
+                <input type="text" name="username" value="{{ member.username or '' }}" placeholder="Masukkan username" style="width: 100%; padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+            </div>
+
+            <div>
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Alamat Email</label>
+                <input type="email" name="email" value="{{ member.email }}" required style="width: 100%; padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+                <small style="color: #ffb31a; display: block; margin-top: 0.4rem;">* Mengubah email akan memperbarui kunci akses member.</small>
+            </div>
+
+            <div>
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Nomor Telepon</label>
+                <input type="text" name="phone" value="{{ member.phone or '' }}" placeholder="Contoh: 08123456789" style="width: 100%; padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+            </div>
+
+            <div style="position: relative;">
+                <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem;">Kata Sandi Baru</label>
+                <input type="password" id="password" name="password" placeholder="Biarkan kosong jika tidak ingin mengubah" style="width: 100%; padding: 1rem; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+                <button type="button" onclick="togglePassword('password', this)" style="position: absolute; right: 1rem; top: 2.5rem; background: none; border: none; color: var(--text-muted); cursor: pointer;">
+                    <svg class="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+            </div>
+
+            <div style="display: flex; gap: 1.5rem; margin-top: 2rem; align-items: center;">
+                <button type="submit" class="btn-primary" style="border: none; flex: 2; padding: 1.2rem; font-size: 1.1rem; box-shadow: 0 10px 20px rgba(74, 158, 255, 0.2);">Simpan Perubahan</button>
+                <a href="{{ url_for('admin.manage_members') }}" style="text-decoration: none; padding: 1.1rem 2.5rem; border: 1px solid var(--glass-border); color: var(--text-muted); border-radius: 50px; text-align: center; flex: 1; transition: 0.3s;" onmouseover="this.style.color='#fff'; this.style.borderColor='#fff'" onmouseout="this.style.color='var(--text-muted)'; this.style.borderColor='var(--glass-border)'">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function togglePassword(id, btn) {
+    const input = document.getElementById(id);
+    const icon = btn.querySelector('.eye-icon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+    } else {
+        input.type = 'password';
+        icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+}
+</script>
+{% endblock %}

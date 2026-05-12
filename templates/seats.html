@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="seats-container" style="padding-top: 100px; text-align: center;">
+    <div style="margin-bottom: 3rem;">
+        <h1 style="color: var(--primary-accent);">{{ movie.title }}</h1>
+        <p style="color: var(--text-muted);">{{ time }} | {{ studio.name if studio else 'Cinema 01' }}</p>
+    </div>
+
+    <!-- Cinema Screen -->
+    <div class="screen" style="width: 70%; height: 10px; background: #fff; margin: 0 auto 4rem; box-shadow: 0 10px 40px rgba(255,255,255,0.4); border-radius: 5px;"></div>
+    <p style="color: var(--text-muted); margin-top: -3.5rem; margin-bottom: 4rem; font-size: 0.8rem; letter-spacing: 5px; text-transform: uppercase;">Layar</p>
+
+    <!-- Seats Grid -->
+    <div class="seat-grid" style="display: grid; grid-template-columns: repeat(10, 40px); gap: 1rem; justify-content: center; margin-bottom: 4rem;">
+        {% if studio_seats %}
+            {% for seat_id in studio_seats %}
+                <div class="seat available" data-seat="{{ seat_id }}" 
+                     style="width: 40px; height: 40px; border: 2px solid var(--glass-border); border-radius: 8px; cursor: pointer; transition: var(--transition-smooth); position: relative;">
+                    <span style="font-size: 0.6rem; color: var(--text-muted); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">{{ seat_id }}</span>
+                </div>
+            {% endfor %}
+        {% else %}
+            <!-- Fallback standard grid -->
+            {% for row in ['A', 'B', 'C', 'D', 'E', 'F'] %}
+                {% for col in range(1, 11) %}
+                    {% set seat_id = row ~ col %}
+                    <div class="seat available" data-seat="{{ seat_id }}" 
+                         style="width: 40px; height: 40px; border: 2px solid var(--glass-border); border-radius: 8px; cursor: pointer; transition: var(--transition-smooth); position: relative;">
+                        <span style="font-size: 0.6rem; color: var(--text-muted); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">{{ seat_id }}</span>
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Legend -->
+    <div style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 4rem; font-size: 0.9rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 20px; height: 20px; border: 2px solid var(--glass-border); border-radius: 4px;"></div>
+            <span>Tersedia</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 20px; height: 20px; background: var(--primary-accent); border-radius: 4px;"></div>
+            <span>Dipilih</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 20px; height: 20px; background: #333; border-radius: 4px;"></div>
+            <span>Terisi</span>
+        </div>
+    </div>
+
+    <!-- Checkout Footer -->
+    <form id="booking-form" action="{{ url_for('booking.book') }}" method="POST">
+        <input type="hidden" name="movie_title" value="{{ movie.title }}">
+        <input type="hidden" name="time" value="{{ time }}">
+        <input type="hidden" name="seats" id="hidden-seats">
+        <input type="hidden" name="price" id="hidden-price">
+
+        <div class="checkout-footer" style="position: fixed; bottom: 0; width: 100%; background: #0b1120; padding: 1.5rem 5%; border-top: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px);">
+            <div style="text-align: left;">
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Total Harga</p>
+                <h2 id="total-price" style="color: var(--primary-accent);">Rp 0</h2>
+            </div>
+            <div style="display: flex; gap: 2rem; align-items: center;">
+                <p id="selected-seats-text" style="color: var(--text-muted);">Belum ada kursi dipilih</p>
+                <button type="submit" class="btn-primary" id="confirm-booking" style="opacity: 0.5; pointer-events: none; border: none; font-family: inherit; font-size: 1rem;">Konfirmasi Pesanan</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    .seat:hover:not(.occupied) {
+        border-color: var(--primary-accent);
+        background: rgba(74, 158, 255, 0.15);
+    }
+    .seat.selected {
+        background: var(--primary-accent) !important;
+        border-color: var(--primary-accent) !important;
+    }
+    .seat.selected span {
+        color: #fff !important;
+        font-weight: bold;
+    }
+    .seat.occupied {
+        background: #333;
+        cursor: not-allowed;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const seats = document.querySelectorAll('.seat.available');
+        const priceElement = document.getElementById('total-price');
+        const seatsText = document.getElementById('selected-seats-text');
+        const confirmBtn = document.getElementById('confirm-booking');
+        
+        const hiddenSeats = document.getElementById('hidden-seats');
+        const hiddenPrice = document.getElementById('hidden-price');
+        
+        let selectedSeats = [];
+        const ticketPrice = 50000;
+
+        seats.forEach(seat => {
+            seat.addEventListener('click', () => {
+                const seatId = seat.getAttribute('data-seat');
+                
+                if (selectedSeats.includes(seatId)) {
+                    selectedSeats = selectedSeats.filter(id => id !== seatId);
+                    seat.classList.remove('selected');
+                } else {
+                    selectedSeats.push(seatId);
+                    seat.classList.add('selected');
+                }
+
+                // Update UI
+                const total = selectedSeats.length * ticketPrice;
+                priceElement.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+                
+                // Update Hidden Inputs
+                hiddenSeats.value = selectedSeats.join(', ');
+                hiddenPrice.value = total;
+
+                if (selectedSeats.length > 0) {
+                    seatsText.textContent = `Terpilih: ${selectedSeats.join(', ')}`;
+                    confirmBtn.style.opacity = '1';
+                    confirmBtn.style.pointerEvents = 'auto';
+                } else {
+                    seatsText.textContent = 'Belum ada kursi dipilih';
+                    confirmBtn.style.opacity = '0.5';
+                    confirmBtn.style.pointerEvents = 'none';
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-container" style="padding: 120px 5% 50px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="color: var(--primary-accent); margin: 0;">Kelola Member</h1>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Daftar seluruh pengguna terdaftar dengan peran Member.</p>
+        </div>
+        <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn-primary" style="background: transparent; border: 1px solid var(--primary-accent); color: var(--primary-accent); text-decoration: none; padding: 0.5rem 1rem; font-size: 0.9rem;">Kembali ke Dashboard</a>
+        </div>
+    </div>
+
+    <div style="overflow-x: auto; background: var(--bg-card); border: 1px solid var(--glass-border); border-radius: 20px;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--glass-border);">
+                    <th style="padding: 1.5rem; color: var(--primary-accent);">Username</th>
+                    <th style="padding: 1.5rem; color: var(--primary-accent);">Email</th>
+                    <th style="padding: 1.5rem; color: var(--primary-accent);">No Telepon</th>
+                    <th style="padding: 1.5rem; color: var(--primary-accent);">Role</th>
+                    <th style="padding: 1.5rem; color: var(--primary-accent);">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1.5rem; color: #fff; font-weight: 600;">{{ member.username or '-' }}</td>
+                    <td style="padding: 1.5rem; color: var(--text-muted);">{{ member.email }}</td>
+                    <td style="padding: 1.5rem; color: var(--text-muted);">{{ member.phone or '-' }}</td>
+                    <td style="padding: 1.5rem;"><span style="background: rgba(212, 175, 55, 0.1); color: var(--primary-accent); padding: 0.2rem 0.8rem; border-radius: 50px; font-size: 0.8rem; text-transform: uppercase;">{{ member.role }}</span></td>
+                    <td style="padding: 1.5rem;">
+                        <a href="{{ url_for('admin.edit_member', email=member.email) }}" style="color: #4da6ff; text-decoration: none; margin-right: 1rem;">Edit</a>
+                        <a href="{{ url_for('admin.delete_member', email=member.email) }}" onclick="return confirm('Apakah Anda yakin ingin menghapus member ini? Seluruh data akses akan hilang.');" style="color: #ff4d4d; text-decoration: none;">Hapus</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="padding: 3rem; text-align: center; color: var(--text-muted);">Tidak ada member terdaftar.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-container" style="padding: 120px 5% 50px;">
+    <div class="admin-form-card" style="max-width: 900px; margin: 0 auto; padding: 3.5rem; border-radius: 30px;">
+        <h1 style="color: var(--primary-accent); margin-bottom: 2.5rem; font-weight: 700; letter-spacing: -1px;">Tambah Film Baru</h1>
+        
+        <form method="POST" enctype="multipart/form-data" style="display: grid; gap: 2rem;">
+            <!-- Section 1: Info Utama -->
+            <div style="background: rgba(255,255,255,0.02); padding: 2rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+                <h3 style="color: var(--primary-accent); margin-bottom: 1.5rem; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px;">1. Informasi Utama</h3>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Judul Film</label>
+                        <input type="text" name="title" placeholder="Masukkan judul film..." required style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; transition: 0.3s;" onfocus="this.style.borderColor='var(--primary-accent)'">
+                    </div>
+                    <div>
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Status Tayang</label>
+                        <select name="status" required style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: #1a202c; color: #fff; cursor: pointer;">
+                            <option value="Now Showing">Now Showing</option>
+                            <option value="Coming Soon">Coming Soon</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div>
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Genre</label>
+                        <details class="custom-select-details" style="position: relative;">
+                            <summary style="list-style: none; padding: 1rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 12px; color: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                                <span>Pilih Genre</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </summary>
+                            <div style="position: absolute; top: 110%; left: 0; width: 100%; background: #1a202c; border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.2rem; z-index: 100; box-shadow: 0 10px 40px rgba(0,0,0,0.8); max-height: 250px; overflow-y: auto;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem;">
+                                    {% for g in genres %}
+                                    <label style="display: flex; align-items: center; gap: 0.8rem; color: #cbd5e0; cursor: pointer; font-size: 0.9rem;">
+                                        <input type="checkbox" name="genre" value="{{ g.name }}" style="accent-color: var(--primary-accent); width: 16px; height: 16px;">
+                                        <span>{{ g.name }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                    <div>
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Pemeran / Cast</label>
+                        <input type="text" name="cast" placeholder="Aktor, Aktris..." required style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Detail Teknis -->
+            <div style="background: rgba(255,255,255,0.02); padding: 2rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+                <h3 style="color: var(--primary-accent); margin-bottom: 1.5rem; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px;">2. Detail Teknis & Sinopsis</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Rating (Contoh: 8.5)</label>
+                        <input type="number" name="rating" step="0.1" min="0" max="10" value="8.0" required style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+                    </div>
+                    <div>
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Durasi Film</label>
+                        <select name="duration" required style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: #1a202c; color: #fff; cursor: pointer;">
+                            <option value="1j 30m">1j 30m (90 Menit)</option>
+                            <option value="1j 45m">1j 45m (105 Menit)</option>
+                            <option value="2j 00m" selected>2j 00m (120 Menit)</option>
+                            <option value="2j 15m">2j 15m (135 Menit)</option>
+                            <option value="2j 30m">2j 30m (150 Menit)</option>
+                            <option value="3j 00m">3j 00m (180 Menit)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Sinopsis</label>
+                    <textarea name="synopsis" rows="4" placeholder="Tuliskan jalan cerita film di sini..." required style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff; font-family: inherit; resize: none; line-height: 1.6;"></textarea>
+                </div>
+            </div>
+
+            <!-- Section 3: Jadwal & Media -->
+            <div style="background: rgba(255,255,255,0.02); padding: 2rem; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05);">
+                <h3 style="color: var(--primary-accent); margin-bottom: 1.5rem; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px;">3. Jadwal, Studio & Media</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Pilih Studio</label>
+                        <details class="custom-select-details" style="position: relative;">
+                            <summary style="list-style: none; padding: 1rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 12px; color: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                                <span>Pilih Studio</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </summary>
+                            <div style="position: absolute; top: 110%; left: 0; width: 100%; background: #1a202c; border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.2rem; z-index: 90; box-shadow: 0 10px 40px rgba(0,0,0,0.8);">
+                                {% for s in studios %}
+                                <label style="display: flex; align-items: center; gap: 0.8rem; color: #cbd5e0; cursor: pointer; margin-bottom: 0.8rem;">
+                                    <input type="checkbox" name="studios" value="{{ s.id }}" style="accent-color: var(--primary-accent);">
+                                    <span>{{ s.name }} <small style="opacity: 0.5;">({{ s.capacity }} Kursi)</small></span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </details>
+                    </div>
+                    <div>
+                        <label style="display: block; color: var(--text-muted); margin-bottom: 0.5rem; font-size: 0.9rem;">Jadwal Tayang</label>
+                        <details class="custom-select-details" style="position: relative;">
+                            <summary style="list-style: none; padding: 1rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 12px; color: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                                <span>Atur Waktu</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                            </summary>
+                            <div style="position: absolute; top: 110%; left: 0; width: 100%; background: #1a202c; border: 1px solid var(--glass-border); border-radius: 12px; padding: 1.2rem; z-index: 80; box-shadow: 0 10px 40px rgba(0,0,0,0.8);">
+                                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 0.8rem;">
+                                    {% set times = ['10:00', '12:00', '13:00', '14:00', '15:30', '16:00', '17:30', '19:00', '21:00', 'Coming Soon'] %}
+                                    {% for t in times %}
+                                    <label style="display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.5rem; background: rgba(255,255,255,0.03); border-radius: 8px; cursor: pointer; border: 1px solid transparent; transition: 0.2s;">
+                                        <input type="checkbox" name="schedules" value="{{ t }}" style="accent-color: var(--primary-accent);">
+                                        <span style="font-size: 0.75rem; {% if t == 'Coming Soon' %}color: var(--primary-accent); font-weight: 700;{% endif %}">{{ t }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 0.8rem; font-size: 0.9rem;">Unggah Poster Film</label>
+                    <div style="background: rgba(255,255,255,0.02); border: 2px dashed var(--glass-border); padding: 2.5rem; border-radius: 20px; text-align: center; transition: 0.3s; position: relative;">
+                        <input type="file" name="poster" accept="image/*" required style="opacity: 0; position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: pointer; z-index: 2;">
+                        <div style="pointer-events: none;">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary-accent)" stroke-width="2" style="margin-bottom: 1rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                            <p style="color: #fff; margin-bottom: 0.3rem; font-weight: 600;">Klik atau seret gambar ke sini</p>
+                            <p style="color: var(--text-muted); font-size: 0.8rem;">JPG, PNG, atau WEBP (Maks. 2MB)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 1.5rem; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 2rem;">
+                <button type="submit" class="btn-primary" style="border: none; flex: 2; padding: 1.2rem; font-size: 1.1rem; border-radius: 50px; font-weight: 800; background: linear-gradient(135deg, var(--primary-accent) 0%, #3182ce 100%); color: #000; box-shadow: 0 15px 30px rgba(74, 158, 255, 0.3);">PUBLIKASIKAN FILM</button>
+                <a href="{{ url_for('admin.dashboard') }}" style="text-decoration: none; padding: 1.1rem 2.5rem; border: 1px solid var(--glass-border); color: #cbd5e0; border-radius: 50px; text-align: center; flex: 1; font-weight: 600; transition: 0.3s;">BATAL</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

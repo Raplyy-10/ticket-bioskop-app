@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="detail-container" style="padding-top: 100px;">
+    <div class="detail-hero" style="display: flex; gap: 3rem; padding: 2rem 5%; align-items: flex-start;">
+        <div class="detail-poster">
+            <img src="{{ movie.image }}" alt="{{ movie.title }}" style="width: 350px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); border: 1px solid var(--glass-border);">
+        </div>
+        <div class="detail-info" style="flex: 1;">
+            <h1 style="font-size: 3.5rem; margin-bottom: 0.5rem; color: var(--primary-accent);">{{ movie.title }}</h1>
+            <div style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem; color: var(--text-muted); font-size: 1.1rem;">
+                <span>{{ movie.genre }}</span>
+                <span>•</span>
+                <span>{{ movie.duration }}</span>
+                <span>•</span>
+                <span class="rating">★ {{ movie.rating }}</span>
+            </div>
+            <h3 style="margin-bottom: 0.5rem; color: var(--text-white);">Sinopsis</h3>
+            <p style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.8; margin-bottom: 2rem; max-width: 800px;">
+                {{ movie.synopsis }}
+            </p>
+            <div style="margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 0.5rem; color: var(--text-white);">Pemeran</h3>
+                <p style="color: var(--text-muted);">{{ movie.cast }}</p>
+            </div>
+
+            <div class="schedule-section">
+                {% if movie.status == 'Coming Soon' %}
+                <div style="background: rgba(255, 204, 0, 0.1); border: 1px solid #ffcc00; padding: 2rem; border-radius: 20px; text-align: center; max-width: 500px;">
+                    <h3 style="color: #ffcc00; margin-bottom: 0.5rem; font-size: 1.5rem;">Segera Hadir!</h3>
+                    <p style="color: var(--text-muted); margin: 0;">Film ini akan segera tayang di bioskop kami. Nantikan informasi jadwal tayangnya segera.</p>
+                </div>
+                {% else %}
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-white);">Pilih Jadwal</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    {% for time in movie.schedules %}
+                    {% if time != 'Coming Soon' %}
+                    <a href="{{ url_for('booking.select_seats', movie_id=movie.id, time=time) }}" class="time-slot" style="padding: 0.8rem 2rem; border: 1px solid var(--glass-border); border-radius: 12px; color: var(--text-white); text-decoration: none; transition: var(--transition-smooth); background: var(--bg-card);">
+                        {{ time }}
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .time-slot:hover {
+        border-color: var(--primary-accent);
+        background: rgba(74, 158, 255, 0.1);
+        color: var(--primary-accent);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

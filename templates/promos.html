@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="promos-container" style="padding: 120px 5% 50px;">
+    <h1 style="color: var(--primary-accent); margin-bottom: 2.5rem;">Penawaran Eksklusif</h1>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2rem;">
+        <div class="promo-card">
+            <span style="background: rgba(74, 158, 255, 0.2); color: var(--primary-accent); padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">MEMBER BARU</span>
+            <h2 style="margin: 1rem 0 0.5rem; color: #fff;">Beli 1 Gratis 1</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Eksklusif untuk member baru Ticketra. Berlaku untuk semua penayangan Kelas Gold.</p>
+            <a href="/" class="btn-book" style="width: auto; padding: 0.6rem 2rem;">Klaim Sekarang</a>
+        </div>
+
+        <div class="promo-card">
+            <span style="background: rgba(255, 77, 77, 0.2); color: #ff4d4d; padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">SPESIAL AKHIR PEKAN</span>
+            <h2 style="margin: 1rem 0 0.5rem; color: #fff;">Diskon 30% Paket Popcorn</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Nikmati film Anda dengan camilan khas kami dengan harga spesial.</p>
+            <a href="/" class="btn-book" style="width: auto; padding: 0.6rem 2rem;">Klaim Sekarang</a>
+        </div>
+
+        <div class="promo-card">
+            <span style="background: rgba(77, 166, 255, 0.2); color: #4da6ff; padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">PROMO BANK</span>
+            <h2 style="margin: 1rem 0 0.5rem; color: #fff;">Cashback Rp 50.000</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Gunakan Kartu Kredit Ticketra Platinum untuk setiap pembelian tiket.</p>
+            <a href="/" class="btn-book" style="width: auto; padding: 0.6rem 2rem;">Klaim Sekarang</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
